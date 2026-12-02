@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/experimental/tool-search/README.md
+/:
+  en: 2630590fad31a912
+  zh: 5f62ef19269aca6b
+/deepseek-ai-dsh-experimental-tool-search:
+  en: 0aff3469ed3b8412
+  zh: e5b4ba05f97d96b2
+/deepseek-ai-dsh-experimental-tool-search/summary:
+  en: 23afbcb1917ea442
+  zh: d2728324bfc290e2
+/deepseek-ai-dsh-experimental-tool-search/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 30e10d09244f175f
+/deepseek-ai-dsh-experimental-tool-search/use-this-package:
+  en: 43f1950fe0a387f3
+  zh: d53971a885f9f8ed
+/deepseek-ai-dsh-experimental-tool-search/understand-the-implementation:
+  en: 5a15df481e4d4fd5
+  zh: 26e5da8e3588ded8
+/deepseek-ai-dsh-experimental-tool-search/further-exploration:
+  en: dcf301e24ec8564b
+  zh: f0b6b149935380ee
+/deepseek-ai-dsh-experimental-tool-search/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-experimental-tool-search/model-experience/search-tool:
+  en: 2416362eccf2df4e
+  zh: 04961712a4e6d185
+/deepseek-ai-dsh-experimental-tool-search/model-experience/search-tool/what-the-model-sees:
+  en: fa64bfc25701122b
+  zh: 5653648e42c33c9a
+/deepseek-ai-dsh-experimental-tool-search/model-experience/search-tool/token-effect:
+  en: 5ce8207de5619194
+  zh: dc09b9741d040ca4
+/deepseek-ai-dsh-experimental-tool-search/model-experience/search-tool/kv-cache-effect:
+  en: 03f9e35a35f97315
+  zh: 71e03fd1e7706c80
+/deepseek-ai-dsh-experimental-tool-search/known-limitations-and-deferred-work:
+  en: 51d9eeca109ced2b
+  zh: 9c44a9a5ad753cd4
+/deepseek-ai-dsh-experimental-tool-search/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 47942db43a7081a2

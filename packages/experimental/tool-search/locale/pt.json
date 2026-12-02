@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Busca de ferramentas",
+    "description": "Oculta prefixos de ferramentas do modelo até que ele as carregue com tool_search."
+  }
+}

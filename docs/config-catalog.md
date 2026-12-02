@@ -1334,6 +1334,25 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-agent-team -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-search -->
+<a id="deepseek-aidsh-experimental-tool-search"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-search`
+
+- `inject`: `tools` · `sessionProjections` · `agents`
+- `source`: [`packages/experimental/tool-search/src/index.ts:21`](../packages/experimental/tool-search/src/index.ts)
+
+```ts config-catalog
+/** Deployment policy for hidden tools. */
+export interface Config {
+  /** Name prefixes of tools hidden until loaded, e.g. `mcp__ledger__`. */
+  hide: string[]
+  /** Maximum tools one search returns (default 10). */
+  maxResults?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-search -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-experimental-tool-subagent-oar -->
 <a id="deepseek-aidsh-experimental-tool-subagent-oar"></a>
 

@@ -50,6 +50,7 @@
 | `@deepseek-ai/dsh-experimental-tool-agent-team` | `interrupt_agent`、`list_agents`、`send_message`、`spawn_teammate`、`team_task_create`、`team_task_get`、`team_task_list`、`team_task_update`、`wait_agent` | `ctx.tools`、`ctx.systemPrompt`、`ctx.agentTeams`、`an exact live Team member Agent` | `tool/call`、`team/member`、`team/task`、`agent/inbox/spliced`、`user/message on inbox claim`、`tool/result` | - | 这 9 个工具限定于隐式 Team Lead 与持久 teammate 作用域。随产品发布的 dsh-base bundle 默认禁用该包；文档中的 Agent Teams profile patch 会启用它，并禁用旧 continuable child 的同名控制工具。 |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`、`owning Agent session` | `tool/call`、`todo/write`、`tool/result` | - | todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为检查清单。`allowParallelInProgress` 是没有默认值的必填项，因此本目录明确选择 `true`，对应描述允许同时存在多个 `in_progress` 项。选择 `false` 的部署会获得同一工具，但描述会要求只能有 1 个活动任务。 |
 | `@deepseek-ai/dsh-tool-working-directory` | `working_directory` | `ctx.tools`, `ctx.workingDirectory` | `tool/call`, `working-directory/change`, `user context for directory changes`, `tool/result` | - | 读取或改变调用方 Session 的目录。已有 shell 和进程保留自己的目录；原始元数据和权限根目录保持不变。 |
+| `@deepseek-ai/dsh-experimental-tool-search` | `tool_search` | `ctx.tools`, `ctx.sessionProjections`, `ctx.agents`, `a calling Agent` | `tool/call`, `tool-search/load`, `tool/result` | - | 按 agent 注册：每个至少有一个隐藏工具的 agent 都有自己的 tool_search，其描述列出该 agent 的隐藏名称，此处以一个示例工具展示。加载结果以 `tool-search/load` 会话事件持久化。 |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `create_worktree` | `ctx.tools`, `ctx.worktrees`, `a calling Agent` | `tool/call`, `Git branch and checkout`, `working-directory/change`, `tool/result` | - | 仅通过显式实验组合加载。在现有写权限下从固定的本地提交创建新分支与检出目录，再改变 Session 工作目录。离开时保留分支与检出目录。 |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
@@ -2728,6 +2729,37 @@ todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为
 来源：[`packages/session/tool-working-directory/src/index.ts`](../packages/session/tool-working-directory/src/index.ts)
 
 读取或改变调用方 Session 的目录。已有 shell 和进程保留自己的目录；原始元数据和权限根目录保持不变。
+
+<a id="deepseek-aidsh-experimental-tool-search"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-search`
+
+### `tool_search`
+
+Load hidden tools. Hidden tools are not callable until loaded: search by `query` (words matched against name and description) or pass exact `names`; matched tools are returned with their parameters and become callable on your next step. Hidden tools (1): mcp__catalog__fixture
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "query": {
+      "type": "string",
+      "description": "Words to match against hidden tool names and descriptions."
+    },
+    "names": {
+      "type": "array",
+      "description": "Exact hidden tool names to load.",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
+```
+
+来源： [`packages/experimental/tool-search/src/index.ts`](../packages/experimental/tool-search/src/index.ts)
+
+按 agent 注册：每个至少有一个隐藏工具的 agent 都有自己的 tool_search，其描述列出该 agent 的隐藏名称，此处以一个示例工具展示。加载结果以 `tool-search/load` 会话事件持久化。
 
 <a id="deepseek-aidsh-experimental-tool-worktree"></a>
 

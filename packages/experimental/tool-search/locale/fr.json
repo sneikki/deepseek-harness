@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Recherche d'outils",
+    "description": "Masque des préfixes d'outils au modèle jusqu'à ce qu'il les charge avec tool_search."
+  }
+}

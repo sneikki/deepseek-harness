@@ -31,6 +31,7 @@ import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
 import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
 import * as ToolWorkingDirectory from '@deepseek-ai/dsh-tool-working-directory'
+import * as ToolSearch from '@deepseek-ai/dsh-experimental-tool-search'
 import * as ToolWorktree from '@deepseek-ai/dsh-experimental-tool-worktree'
 import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
 import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
@@ -662,6 +663,36 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolWorkingDirectory)
     },
     note: 'Reads or changes the calling Session directory. Existing shells and processes retain their own directories; origin metadata and permission roots stay fixed.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-search',
+    dir: 'tool-search',
+    source: 'packages/experimental/tool-search/src/index.ts',
+    requires: ['ctx.tools', 'ctx.sessionProjections', 'ctx.agents', 'a calling Agent'],
+    writes: ['tool/call', 'tool-search/load', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(SessionStore)
+      const session = ctx.sessions.create(SessionId('tool-catalog-tool-search'))
+      // tool_search exists only on an agent with a hidden tool, so harvest one fixture.
+      ctx.tools.register({
+        name: 'mcp__catalog__fixture',
+        description: 'fixture',
+        parameters: { type: 'object', properties: {} },
+        output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value as string }] },
+        execute: () => Promise.resolve(''),
+      })
+      let agent!: Agent
+      await ctx.plugin(Object.assign(async (inner: Context) => {
+        agent = { id: session.id, session, options: {}, status: 'idle' } as unknown as Agent
+        Object.assign(agent, { ctx: createScope(inner, agent).ctx })
+        await inner.agents.register(agent)
+      }, { inject: ['tools', 'systemPrompt', 'agents'] }))
+      await ctx.plugin(ToolSearch, { hide: ['mcp__catalog__'] })
+      catalogChildScopes.set(ctx, agent)
+    },
+    scope: ctx => catalogChildScopes.get(ctx) as Agent,
+    note: 'Per-agent: registered on each agent with at least one hidden tool; the description lists that agent\'s hidden names, shown here for one fixture tool. Loads persist as `tool-search/load` session events.',
   },
   {
     pkg: '@deepseek-ai/dsh-experimental-tool-worktree',
