@@ -102,7 +102,14 @@ export async function attach(ctx: Context, config: Config): Promise<{ track(agen
       state.hidden = agent.ctx.tools.definitions(agent)
         .filter(def => def.name !== 'tool_search' && prefixes.some(p => def.name.startsWith(p)) && !loaded.has(def.name))
       if (state.hidden.length > 0) {
-        state.lift = agent.ctx.tools.restrict({ deny: state.hidden.map(def => def.name) })
+        try {
+          state.lift = agent.ctx.tools.restrict({ deny: state.hidden.map(def => def.name) })
+        } catch (error) {
+          // e.g. a prefixed tool in the agent's own scope, which restrict() cannot name.
+          // Fail open: every tool stays visible until the next tools/change retries.
+          ctx.logger.warn(`tool-search: restrict failed, nothing hidden for agent ${agent.id}: ${String(error)}`)
+          state.hidden = []
+        }
       }
       state.unregister = agent.ctx.tools.register(searchTool(agent, state))
     } finally {
@@ -167,6 +174,8 @@ export async function attach(ctx: Context, config: Config): Promise<{ track(agen
     track(agent) {
       if (prefixes.length === 0) return
       const old = states.get(agent.id)
+      // Drop the old state first: lifting emits tools/change, and a sync on it would orphan a restriction.
+      states.delete(agent.id)
       old?.lift?.()
       old?.unregister?.()
       states.set(agent.id, { hidden: [] })

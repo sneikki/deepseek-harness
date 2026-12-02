@@ -169,16 +169,27 @@ describe('tool-search', () => {
     expect(visible(ctx, key)).toEqual(['mcp__ledger__a', 'tool_search'])
   })
 
-  it('retries after restrict throws', async () => {
+  it('fails open when restrict throws and retries on the next change', async () => {
     const { ctx, key, track } = await setup()
     ctx.tools.register(tool('mcp__ledger__a'))
     const real = key.ctx.tools.restrict.bind(key.ctx.tools)
     let fail = true
     key.ctx.tools.restrict = (f) => { if (fail) throw new Error('boom'); return real(f) }
-    expect(track).toThrow('boom')
+    track()
+    expect(visible(ctx, key)).toEqual(['mcp__ledger__a', 'tool_search'])
     fail = false
     ctx.tools.register(tool('mcp__ledger__b')) // tools/change resyncs
     expect(visible(ctx, key)).toEqual(['tool_search'])
+  })
+
+  it('tracking the same agent twice leaves one restriction and one tool_search', async () => {
+    const { ctx, key, track } = await setup()
+    ctx.tools.register(tool('mcp__ledger__a'))
+    track()
+    track()
+    expect(visible(ctx, key)).toEqual(['tool_search'])
+    expect(await call(ctx, key, 'tool_search', { names: ['mcp__ledger__a'] })).toContain('Loaded 1 tool(s)')
+    expect(visible(ctx, key)).toEqual(['mcp__ledger__a', 'tool_search'])
   })
 
   it('does nothing with an empty hide list', async () => {
