@@ -679,7 +679,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
         name: 'mcp__catalog__fixture',
         description: 'fixture',
         parameters: { type: 'object', properties: {} },
-        output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
+        output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value as string }] },
         execute: () => Promise.resolve(''),
       })
       let agent!: Agent

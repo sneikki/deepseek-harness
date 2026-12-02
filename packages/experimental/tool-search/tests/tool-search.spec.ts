@@ -12,7 +12,8 @@ import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import SessionStore from '@deepseek-ai/dsh-session'
 import type { Session } from '@deepseek-ai/dsh-session'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import { attach, apply } from '../src/index.ts'
+import * as ToolSearch from '../src/index.ts'
+import { attach } from '../src/index.ts'
 
 const signal = new AbortController().signal
 
@@ -149,7 +150,7 @@ describe('tool-search', () => {
     ctx.tools.register(tool('bash'))
     const registered = await ctx.agents.register({ id: session.id, session, status: 'idle', ctx: key.ctx } as unknown as Agent)
     void registered
-    const fiber = await ctx.plugin({ apply, inject: ['tools', 'sessionProjections', 'agents'], name: 'ts' } as never, { hide: ['mcp__ledger__'] })
+    const fiber = await ctx.plugin(ToolSearch, { hide: ['mcp__ledger__'] })
     expect(visible(ctx, key)).toEqual(['bash', 'tool_search'])
     await fiber.dispose()
     expect(visible(ctx, key)).toEqual(['bash', 'mcp__ledger__a'])
