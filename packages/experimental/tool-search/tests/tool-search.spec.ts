@@ -6,23 +6,39 @@ import { createScope } from '@deepseek-ai/dsh-scope'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import AgentRegistry from '@deepseek-ai/dsh-agent'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
-import type { SessionId } from '@deepseek-ai/dsh-session'
-import { attach } from '../src/index.ts'
+import SessionStore from '@deepseek-ai/dsh-session'
+import type { Session } from '@deepseek-ai/dsh-session'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import { attach, apply } from '../src/index.ts'
 
 const signal = new AbortController().signal
 
-async function setup(hide = ['mcp__ledger__']) {
+async function newCtx(): Promise<Context> {
   const ctx = new Context()
+  await ctx.plugin(SessionStore)
   await ctx.plugin(SystemPrompt, {})
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolExecutor)
-  const key = { id: 'a1' as SessionId } as Agent
+  await ctx.plugin(SessionProjectionRegistry)
+  return ctx
+}
+
+/** A fake agent over its own session and scoped ctx. */
+async function makeAgent(ctx: Context, session: Session = ctx.sessions.create()): Promise<Agent> {
+  const key = { id: session.id, session } as unknown as Agent
   let scope!: ReturnType<typeof createScope>
   await ctx.plugin(Object.assign((inner: Context) => { scope = createScope(inner, key) }, { inject: ['tools', 'systemPrompt'] }))
   Object.assign(key, { ctx: scope.ctx })
-  const tracker = attach(ctx, { hide })
+  return key
+}
+
+async function setup(hide = ['mcp__ledger__']) {
+  const ctx = await newCtx()
+  const key = await makeAgent(ctx)
+  const tracker = await attach(ctx, { hide })
   return { ctx, key, track: () => { tracker.track(key) } }
 }
 
@@ -107,15 +123,61 @@ describe('tool-search', () => {
     expect(await call(ctx, key, 'mcp__ledger__a')).toBe('ran:mcp__ledger__a')
   })
 
-  it('re-tracking the same agent id (resume) keeps loaded tools', async () => {
+  it('resume: a new tracker over a session with a projected load keeps the tool loaded', async () => {
+    const first = await setup()
+    first.ctx.tools.register(tool('mcp__ledger__a'))
+    first.ctx.tools.register(tool('mcp__ledger__b'))
+    first.track()
+    await call(first.ctx, first.key, 'tool_search', { names: ['mcp__ledger__a'] })
+    // A new process: fresh ctx, same session log replayed.
+    const ctx = await newCtx()
+    const session = ctx.sessions.create()
+    session.append('tool-search/load', { names: ['mcp__ledger__a'] })
+    const key = await makeAgent(ctx, session)
+    ctx.tools.register(tool('mcp__ledger__a'))
+    ctx.tools.register(tool('mcp__ledger__b'))
+    ;(await attach(ctx, { hide: ['mcp__ledger__'] })).track(key)
+    expect(visible(ctx, key)).toEqual(['mcp__ledger__a', 'tool_search'])
+  })
+
+  it('plugin dispose lifts restrictions and tool_search; apply tracks existing agents', async () => {
+    const ctx = await newCtx()
+    await ctx.plugin(AgentRegistry)
+    const session = ctx.sessions.create()
+    const key = await makeAgent(ctx, session)
+    ctx.tools.register(tool('mcp__ledger__a'))
+    ctx.tools.register(tool('bash'))
+    const registered = await ctx.agents.register({ id: session.id, session, status: 'idle', ctx: key.ctx } as unknown as Agent)
+    void registered
+    const fiber = await ctx.plugin({ apply, inject: ['tools', 'sessionProjections', 'agents'], name: 'ts' } as never, { hide: ['mcp__ledger__'] })
+    expect(visible(ctx, key)).toEqual(['bash', 'tool_search'])
+    await fiber.dispose()
+    expect(visible(ctx, key)).toEqual(['bash', 'mcp__ledger__a'])
+  })
+
+  it('a child with an allow list pools only tools it can call', async () => {
+    const ctx = await newCtx()
+    const key = await makeAgent(ctx)
+    ctx.tools.register(tool('mcp__ledger__a'))
+    ctx.tools.register(tool('mcp__ledger__b'))
+    key.ctx.tools.restrict({ allow: ['mcp__ledger__a'] })
+    ;(await attach(ctx, { hide: ['mcp__ledger__'] })).track(key)
+    const desc = ctx.tools.schemas(key).find(t => t.name === 'tool_search')!.description
+    expect(desc).toContain('Hidden tools (1): mcp__ledger__a')
+    expect(await call(ctx, key, 'tool_search', { query: 'mcp' })).toContain('Loaded 1 tool(s)')
+    expect(visible(ctx, key)).toEqual(['mcp__ledger__a', 'tool_search'])
+  })
+
+  it('retries after restrict throws', async () => {
     const { ctx, key, track } = await setup()
     ctx.tools.register(tool('mcp__ledger__a'))
-    track()
-    await call(ctx, key, 'tool_search', { names: ['mcp__ledger__a'] })
-    expect(visible(ctx, key)).toContain('mcp__ledger__a')
-    // same agent, state kept: second track must not hide the loaded tool again
-    track()
-    expect(visible(ctx, key)).toContain('mcp__ledger__a')
+    const real = key.ctx.tools.restrict.bind(key.ctx.tools)
+    let fail = true
+    key.ctx.tools.restrict = (f) => { if (fail) throw new Error('boom'); return real(f) }
+    expect(track).toThrow('boom')
+    fail = false
+    ctx.tools.register(tool('mcp__ledger__b')) // tools/change resyncs
+    expect(visible(ctx, key)).toEqual(['tool_search'])
   })
 
   it('does nothing with an empty hide list', async () => {

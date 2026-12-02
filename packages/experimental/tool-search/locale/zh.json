@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "工具搜索",
+    "description": "对模型隐藏指定前缀的工具，直到其通过 tool_search 加载。"
+  }
+}

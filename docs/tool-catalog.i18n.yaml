@@ -9,8 +9,8 @@
   en: 6cc2cd9ced70bb09
   zh: 1c0e6cb4ba2ed637
 /tool-schema-catalog/tool-package-map:
-  en: 4d42222acd39d083
-  zh: 8153a5065bf2ebd6
+  en: 48c5cc842321bfae
+  zh: 9f2bd14f598eb600
 /tool-schema-catalog/deepseek-ai-dsh-plugin-manager:
   en: e0143916bb634762
   zh: e0143916bb634762
@@ -312,8 +312,14 @@
   en: 1bdc4627ca4fff29
   zh: 1bdc4627ca4fff29
 /tool-schema-catalog/deepseek-ai-dsh-tool-working-directory/working-directory:
-  en: ac1944f6035b8b50
-  zh: f5fc005c13185211
+  en: 8339efd0896f64d9
+  zh: c23aae39388da1e7
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-search:
+  en: 4e214730a9d9bbb4
+  zh: 4e214730a9d9bbb4
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-search/tool-search:
+  en: de33f5f7d77f5ae4
+  zh: 310df1c468c7d463
 /tool-schema-catalog/deepseek-ai-dsh-experimental-tool-worktree:
   en: d5f5679abe86e316
   zh: d5f5679abe86e316

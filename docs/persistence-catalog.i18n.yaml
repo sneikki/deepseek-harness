@@ -9,8 +9,8 @@
   en: 1387c4505dde2faf
   zh: 48570fa1c13d6910
 /session-persistence-event-catalog/persistence-type-fingerprints:
-  en: 3e24343c4745793d
-  zh: 90f808fd6b79c5a3
+  en: 5d2fa5f079106089
+  zh: ab2ccf5d06523f3e
 /session-persistence-event-catalog/event-envelope:
   en: 56414ffd00cdc32a
   zh: 6dc11eb013e95e41
@@ -257,6 +257,12 @@
 /session-persistence-event-catalog/events/tool/tool-result-surface:
   en: e5fdf9592ffa86b4
   zh: 7455727a8f208a1c
+/session-persistence-event-catalog/events/tool-search:
+  en: 40a613a8c752a60f
+  zh: 40a613a8c752a60f
+/session-persistence-event-catalog/events/tool-search/tool-search-load-log-only:
+  en: b1a4162ba93f195d
+  zh: 051e9c4274e8fdef
 /session-persistence-event-catalog/events/tool-workflow:
   en: 1eac7deac6af15f3
   zh: 1eac7deac6af15f3
@@ -867,8 +873,11 @@
   en: 9d867d1bd8b39a24
   zh: 9d867d1bd8b39a24
 /session-persistence-event-catalog/resolved-persistence-types/tool-removal:
-  en: 5c34a5c80ac2fc2c
-  zh: 5c34a5c80ac2fc2c
+  en: ca13ec4f78a705be
+  zh: ca13ec4f78a705be
+/session-persistence-event-catalog/resolved-persistence-types/tool-search-load:
+  en: 2b9372e3d51dee62
+  zh: 2b9372e3d51dee62
 /session-persistence-event-catalog/resolved-persistence-types/tool-workflow-agent-end:
   en: 2f748dc5ac5f1d00
   zh: 2f748dc5ac5f1d00
@@ -1905,8 +1914,11 @@
   en: 91a948ede28ebcb5
   zh: 8a2b0ac6bb68a09e
 /session-persistence-event-catalog/resolved-persistence-types/mode-source:
-  en: 3028b222670ce5ad
-  zh: cae4c9437e560d61
+  en: 38acb5718adc819b
+  zh: 96cc095c02def4fe
+/session-persistence-event-catalog/resolved-persistence-types/names:
+  en: 67801b3b65aebce1
+  zh: dfc97031e79a604c
 /session-persistence-event-catalog/resolved-persistence-types/policy-source:
   en: 88fd92dff7aa505f
   zh: b400712b3ef749aa
@@ -2118,8 +2130,11 @@
   en: 32f732b97739e4d2
   zh: f288e48e356969c0
 /session-persistence-event-catalog/resolved-persistence-types/type-tool-call-delta:
-  en: 5822c230b4880a6e
-  zh: e0b86bdee2834b24
+  en: 879dbbdc30444cbe
+  zh: b881011465497d2e
+/session-persistence-event-catalog/resolved-persistence-types/type-tool-search-load:
+  en: 11a3622d3e57245f
+  zh: 86fe068985967208
 /session-persistence-event-catalog/resolved-persistence-types/type-tool-workflow-agent-end:
   en: 8eb5e1eb95722bc7
   zh: 8dd5980029600648

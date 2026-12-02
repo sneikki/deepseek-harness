@@ -70,6 +70,7 @@ The [format references](persistence-changes/historical-formats/README.md) cover 
 | `event:team/message/queued` | event | `21fb6a90d5068f6a0003b7ab316ed2f56342477146a65c00db0f13c4d8df667d` | [`{ type: "team/message/queued" }`](#persistence-type-sha256-21fb6a90d5068f6a0003b7ab316ed2f56342477146a65c00db0f13c4d8df667d) |
 | `event:team/task` | event | `d595ec73b32b016a6055333c67a5d646032b22e672da1d4a09c5b1ae398a093a` | [`{ type: "team/task" }`](#persistence-type-sha256-d595ec73b32b016a6055333c67a5d646032b22e672da1d4a09c5b1ae398a093a) |
 | `event:todo/write` | event | `b978cff734e62143eb56c9125423ec275405eda969802d42aaf73ecb987d3b26` | [`{ type: "todo/write" }`](#persistence-type-sha256-b978cff734e62143eb56c9125423ec275405eda969802d42aaf73ecb987d3b26) |
+| `event:tool-search/load` | event | `3061175920d13cc45140b60ac609a7d9f00661fe9c75c04134a3d85b67cfb540` | [`{ type: "tool-search/load" }`](#persistence-type-sha256-3061175920d13cc45140b60ac609a7d9f00661fe9c75c04134a3d85b67cfb540) |
 | `event:tool-workflow/agent-end` | event | `babf9ee4d1af62bf6c3a8103737f7a5e4e78ce179be835ce05a38803e15884b7` | [`{ type: "tool-workflow/agent-end" }`](#persistence-type-sha256-babf9ee4d1af62bf6c3a8103737f7a5e4e78ce179be835ce05a38803e15884b7) |
 | `event:tool-workflow/agent-start` | event | `5f26a6c20b37632f8f57729d171c671def4683d994ac6257a8dffcd855101627` | [`{ type: "tool-workflow/agent-start" }`](#persistence-type-sha256-5f26a6c20b37632f8f57729d171c671def4683d994ac6257a8dffcd855101627) |
 | `event:tool-workflow/run-end` | event | `42e0916e0dda5f6d1e7bb05d8514717147c036a79c9f36085683469516c1fd3f` | [`{ type: "tool-workflow/run-end" }`](#persistence-type-sha256-42e0916e0dda5f6d1e7bb05d8514717147c036a79c9f36085683469516c1fd3f) |
@@ -1175,6 +1176,19 @@ Source: [`packages/core/tool-executor-ptc/src/types.ts:45`](../packages/core/too
 ```
 
 Source: [`packages/core/session/src/types.ts:383`](../packages/core/session/src/types.ts)
+
+### `tool-search/*`
+
+<a id="tool-searchload--log-only"></a>
+
+#### `tool-search/load` — log-only
+
+```ts persistence-catalog
+/** Hidden tools the model loaded with `tool_search`; replayed on resume so they stay loaded. */
+'tool-search/load': { names: string[] }
+```
+
+Source: [`packages/experimental/tool-search/src/index.ts:40`](../packages/experimental/tool-search/src/index.ts)
 
 ### `tool-workflow/*`
 
@@ -2842,6 +2856,14 @@ SHA-256: `a720757f704a2512e9d2f20da4a093e582472176236a75ab8b8eb7aaff17d85a`
 SHA-256: `83d6916021eede8f2d83a1872716caa1efdec39a3681890996c55147187fdd12`
 
 `"tool-removal"`
+
+<a id="persistence-type-sha256-c53f6fdbe7b880c16fc33ae32f70b2332057c20e1bd780c7617abbdb744a8d0b"></a>
+
+### `"tool-search/load"`
+
+SHA-256: `c53f6fdbe7b880c16fc33ae32f70b2332057c20e1bd780c7617abbdb744a8d0b`
+
+`"tool-search/load"`
 
 <a id="persistence-type-sha256-5d17f27a1ef9f7026c0232714adf7573961536d75f3303ca97973975f5af170e"></a>
 
@@ -7873,6 +7895,18 @@ Sources: [`packages/sandbox/sandbox-policy/src/session-mode.ts:33`](../packages/
 | `mode` | required | [`SandboxMode`](#persistence-type-sha256-fab2bb09bc5e3b9db0685e8f5500b029af1a2b33e70bc703c1d5d0f596fbc1fd) |
 | `source` | optional | `"delegation"` |
 
+<a id="persistence-type-sha256-b59a207b68c4f5fde52f8ad9c0559cfc201b2ea6c07e89fb3920c646e7a0344f"></a>
+
+### `{ names }`
+
+SHA-256: `b59a207b68c4f5fde52f8ad9c0559cfc201b2ea6c07e89fb3920c646e7a0344f`
+
+Sources: [`packages/experimental/tool-search/src/index.ts:40`](../packages/experimental/tool-search/src/index.ts)
+
+| Property | Presence | Type |
+|---|---|---|
+| `names` | required | [`string[]`](#persistence-type-sha256-93c33d9687613293f8c95d46c4d922fe9ceae83b84c384beff5c3315abe005f2) |
+
 <a id="persistence-type-sha256-11f70b595aa76897fc4e25a352bfa718c659f44b799e5aa14e84e5a38fe72912"></a>
 
 ### `{ policy, source? }`
@@ -8963,6 +8997,22 @@ Sources: [`packages/llm/llm/src/types.ts:474`](../packages/llm/llm/src/types.ts)
 | `index` | required | `number` |
 | `name` | optional | `string` |
 | `type` | required | `"tool-call-delta"` |
+
+<a id="persistence-type-sha256-3061175920d13cc45140b60ac609a7d9f00661fe9c75c04134a3d85b67cfb540"></a>
+
+<a id="persistence-type-eventtool-searchload"></a>
+
+### `{ type: "tool-search/load" }`
+
+SHA-256: `3061175920d13cc45140b60ac609a7d9f00661fe9c75c04134a3d85b67cfb540`
+
+| Property | Presence | Type |
+|---|---|---|
+| `data` | required | [`{ names }`](#persistence-type-sha256-b59a207b68c4f5fde52f8ad9c0559cfc201b2ea6c07e89fb3920c646e7a0344f) |
+| `ignorable` | optional | `true` |
+| `seq` | required | `number` |
+| `time` | required | `number` |
+| `type` | required | `"tool-search/load"` |
 
 <a id="persistence-type-sha256-babf9ee4d1af62bf6c3a8103737f7a5e4e78ce179be835ce05a38803e15884b7"></a>
 

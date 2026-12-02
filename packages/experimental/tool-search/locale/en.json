@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tool search",
+    "description": "Hide tool prefixes from the model until it loads them with tool_search."
+  }
+}

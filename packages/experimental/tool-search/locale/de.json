@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tool-Suche",
+    "description": "Blendet Tool-Präfixe vor dem Modell aus, bis es sie mit tool_search lädt."
+  }
+}
